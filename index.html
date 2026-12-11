@@ -1,563 +1,169 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StreamPlay Pro - Reprodutor M3U & Xtream</title>
-    
-  <link rel="icon" type="image/png" sizes="512x512" href="icone.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="icone.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="StreamPlay">
-  <meta name="theme-color" content="#070a12">
-
-  <script>
-    window['__onGCastApiAvailable'] = function(isAvailable) {
-      if (isAvailable) {
-        cast.framework.CastContext.getInstance().setOptions({
-          receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
-          autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
-        });
-      }
-    };
-    (function() {
-      var g = document.createElement('script');
-      g.src = atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vY3YvanMvc2VuZGVyL3YxL2Nhc3Rfc2VuZGVyLmpzP2xvYWRDYXN0RnJhbWV3b3JrPTE=');
-      document.head.appendChild(g);
-
-      var s = document.createElement('script');
-      s.src = ['https:/', 'cdn.jsdelivr.net', 'npm', 'hls.js@latest'].join('/');
-      document.head.appendChild(s);
-    })();
-  </script>
-
-  <!-- ANÚNCIO 2: ADSTERRA (SOCIAL BAR / POPUNDER) -->
-  <script>
-    (function() {
-      var s = document.createElement('script');
-      s.setAttribute('data-cfasync', 'false');
-      s.src = ['https:/', 'bancadeltempoidea.org', '14', '33871ed0e31464fbb9adc6a94b4b1e42'].join('/');
-      document.head.appendChild(s);
-    })();
-  </script>
-
-  <style>
-    :root {
-      --bg-dark: #070a12;
-      --bg-panel: #0f1523;
-      --bg-card: #141c2e;
-      --border: rgba(255, 255, 255, 0.08);
-      --primary: #00d2ff;
-      --primary-grad: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
-      --glow: rgba(0, 210, 255, 0.25);
-      --text: #f1f5f9;
-      --muted: #8b9bb4;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background: radial-gradient(circle at 50% 0%, #121c33 0%, var(--bg-dark) 75%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-    }
-
-    .zuxo-app {
-      width: 100%;
-      max-width: 820px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-panel);
-      padding: 12px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .logo-area { display: flex; align-items: center; gap: 10px; }
-
-    .logo-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--primary-grad);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      color: #050a14;
-      font-size: 0.95rem;
-      box-shadow: 0 0 15px var(--glow);
-    }
-
-    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.5px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-
-    .badge {
-      background: rgba(0, 210, 255, 0.12);
-      color: var(--primary);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      border: 1px solid rgba(0, 210, 255, 0.25);
-    }
-
-    .cast-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0, 210, 255, 0.1);
-      color: var(--primary);
-      border: 1px solid rgba(0, 210, 255, 0.35);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .cast-btn:hover { background: rgba(0, 210, 255, 0.2); }
-
-    .toggle-login-btn {
-      display: none;
-      background: var(--bg-card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .video-box {
-      width: 100%;
-      background: #000;
-      border-radius: 16px;
-      overflow: hidden;
-      aspect-ratio: 16/9;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
-    }
-
-    video { width: 100%; height: 100%; display: block; }
-
-    .connect-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--bg-dark);
-      padding: 5px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 9px;
-      border-radius: 9px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .tab-btn.active {
-      background: var(--primary-grad);
-      color: #040b16;
-      font-weight: 700;
-      box-shadow: 0 4px 12px var(--glow);
-    }
-        .panel { display: none; flex-direction: column; gap: 10px; }
-    .panel.active { display: flex; }
-
-    input[type="text"], input[type="password"] {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-dark);
-      color: #fff;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--primary); }
-
-    input[type="file"] {
-      background: var(--bg-dark);
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px dashed rgba(255, 255, 255, 0.2);
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .action-btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 10px;
-      border: none;
-      background: var(--primary-grad);
-      color: #040b16;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-      box-shadow: 0 6px 18px var(--glow);
-    }
-
-    .status {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      background: var(--bg-panel);
-      padding: 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .zuxo-nav { display: none; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-
-    .cat-btn {
-      flex: 1;
-      min-width: 85px;
-      padding: 11px 10px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: 0.2s;
-    }
-
-    .cat-btn.active {
-      background: rgba(0, 210, 255, 0.14);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    #search { display: none; background: var(--bg-panel); }
-
-    .channel-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 10px;
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .channel-list::-webkit-scrollbar { width: 6px; }
-    .channel-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
-
-    .channel-item {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .channel-item:hover {
-      background: var(--bg-card);
-      border-color: rgba(0, 210, 255, 0.45);
-      transform: translateY(-2px);
-    }
-
-    .channel-item.playing { background: rgba(0, 210, 255, 0.12); border-color: var(--primary); }
-    .ch-info { display: flex; flex-direction: column; overflow: hidden; }
-    .ch-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ch-group { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
-    .ch-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .fav-btn { background: none; border: none; color: #475569; font-size: 1.15rem; cursor: pointer; padding: 2px; }
-    .fav-btn.saved { color: #fbbf24; }
-    .play-icon { color: var(--primary); font-size: 0.85rem; font-weight: bold; }
-
-    .ad-box-bottom {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-top: 10px;
-      min-height: 55px;
-      overflow: hidden;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070a12">
+<title>StreamPlay</title>
+<style>
+:root{--bg:#070a12;--panel:#101827;--card:#151f31;--line:#263449;--cyan:#00d2ff;--blue:#397bd5;--text:#f4f7fb;--muted:#91a0b7;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#172c4b 0,var(--bg) 55%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:1440px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#0e1726;border:1px solid var(--line);border-radius:18px;padding:14px 18px;position:sticky;top:8px;z-index:5;box-shadow:0 12px 35px #0006}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#04101b;font-size:23px;font-weight:900}.brand h1{font-size:20px;margin:0;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.5px}
+.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.pill,.btn{border:1px solid var(--line);background:#172338;color:var(--text);padding:10px 14px;border-radius:11px;font-weight:650}.pill{color:var(--cyan);border-color:#17617b;background:#082333}.btn.primary{background:linear-gradient(135deg,var(--cyan),var(--blue));border:0;color:#03101b}.btn:focus-visible,.tab:focus-visible,.item:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;margin-top:18px}.side{background:#0e1726;border:1px solid var(--line);border-radius:18px;padding:14px;height:max-content;position:sticky;top:92px}.side h3{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin:10px 10px}.navbtn{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:transparent;border:0;color:#b8c4d6;padding:13px;border-radius:11px;font-weight:650;margin:3px 0}.navbtn.active,.navbtn:hover{background:#102b40;color:var(--cyan)}.navbtn span:first-child{width:22px;text-align:center}
+main{min-width:0}.player{background:#000;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 48px #0008}.screen{aspect-ratio:16/9;max-height:66vh;position:relative;display:grid;place-items:center}.screen video{width:100%;height:100%;object-fit:contain;background:#000}.placeholder{position:absolute;text-align:center;color:#8090a8;pointer-events:none}.placeholder strong{display:block;color:#eaf4ff;font-size:clamp(18px,3vw,27px);margin:8px}.placeholder .play{font-size:42px;color:var(--cyan)}
+.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;background:#0e1726}.now{min-width:0}.now strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now small{color:var(--muted)}.player-actions{display:flex;gap:8px;flex-wrap:wrap}
+.panel{background:#0e1726;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panelhead h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:7px;background:#080e18;padding:5px;border-radius:12px;margin-bottom:14px}.tab{flex:1;border:0;border-radius:9px;padding:10px 8px;background:transparent;color:var(--muted);font-weight:700}.tab.active{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04101b}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:#080e18;color:white;min-width:0}.field::placeholder{color:#71819a}.formstack{display:grid;gap:10px}.hidden{display:none!important}.status{padding:10px 12px;background:#091321;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:13px;margin-top:12px}.status.error{color:#ffaaa5;border-color:#753d42}.status.good{color:#8be4bd;border-color:#24654e}
+.catalog{margin-top:17px}.cataloghead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.cataloghead h2{font-size:19px;margin:0}.search{max-width:340px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}.item{border:1px solid var(--line);background:linear-gradient(145deg,#142036,#101827);border-radius:13px;padding:13px;display:flex;gap:10px;align-items:center;text-align:left;color:var(--text);min-width:0;transition:.15s}.item:hover,.item.playing{border-color:var(--cyan);background:#10283a}.itemlogo{width:42px;height:42px;flex:0 0 42px;border-radius:10px;background:#0a3044;display:grid;place-items:center;color:var(--cyan);font-size:18px;overflow:hidden}.itemlogo img{width:100%;height:100%;object-fit:contain;background:#fff}.itemtext{min-width:0;flex:1}.itemtext strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.itemtext small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;font-size:11px}.star{border:0;background:transparent;color:#66758c;font-size:20px;padding:4px}.star.saved{color:var(--gold)}
+.empty{padding:32px 15px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.footer{color:#6f7f96;text-align:center;font-size:11px;padding:22px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;overflow:auto;gap:4px;padding:8px}.side h3{display:none}.navbtn{white-space:nowrap;width:auto;margin:0;padding:10px}.navbtn span:last-child{display:inline}.app{padding:10px}.top{position:static}.screen{max-height:none}}
+@media(max-width:560px){.brand h1{font-size:17px}.brand small{font-size:9px}.logo{width:36px;height:36px}.top{padding:10px}.actions .pill{display:none}.playerbar{align-items:flex-start;flex-direction:column}.player-actions{width:100%}.player-actions .btn{flex:1}.formrow{grid-template-columns:1fr}.cataloghead{align-items:stretch;flex-direction:column}.search{max-width:none}.grid{grid-template-columns:1fr 1fr}.item{padding:9px;gap:7px}.itemlogo{width:34px;height:34px;flex-basis:34px}}
+</style>
 </head>
 <body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">▶</div><div><h1>StreamPlay</h1><small>SEU PLAYER MULTIMÍDIA</small></div></div>
+ <div class="actions"><span class="pill">PLAYER • TV</span><button class="btn" id="castBtn" type="button">▣ Transmitir</button><button class="btn primary" id="showConnect" type="button">＋ Adicionar lista</button></div>
+</header>
+<div class="layout">
+ <aside class="side" aria-label="Categorias">
+  <h3>BIBLIOTECA</h3>
+  <button class="navbtn active" data-cat="all"><span>⌂</span><span>Início / Todos</span></button>
+  <button class="navbtn" data-cat="live"><span>▣</span><span>Ao vivo</span></button>
+  <button class="navbtn" data-cat="movie"><span>▻</span><span>Filmes</span></button>
+  <button class="navbtn" data-cat="series"><span>▤</span><span>Séries</span></button>
+  <button class="navbtn" data-cat="fav"><span>★</span><span>Favoritos</span></button>
+ </aside>
+ <main>
+  <section class="player">
+   <div class="screen"><video id="video" controls playsinline webkit-playsinline></video><div class="placeholder" id="placeholder"><div class="play">▶</div><strong>Bem-vindo ao StreamPlay</strong><span>Conecte sua lista para começar</span></div></div>
+   <div class="playerbar"><div class="now"><strong id="nowTitle">Nenhum conteúdo selecionado</strong><small id="nowMeta">Sua reprodução aparecerá aqui</small></div><div class="player-actions"><button class="btn" id="fullscreenBtn">⛶ Tela cheia</button><button class="btn" id="stopBtn">■ Parar</button></div></div>
+  </section>
 
-  <div class="zuxo-app">
-    <header>
-      <div class="logo-area">
-        <div class="logo-icon">▶</div>
-        <h1>StreamPlay</h1>
-      </div>
-      <div class="header-actions">
-        <button class="cast-btn" id="cast-btn" onclick="castVideo()" title="Transmitir para TV">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
-          </svg>
-          TV
-        </button>
-        <button class="toggle-login-btn" id="toggle-login" onclick="toggleConnectBox()">Trocar Lista</button>
-        <span class="badge">PRO TV</span>
-      </div>
-    </header>
+  <section class="panel hidden" id="connectPanel">
+   <div class="panelhead"><h2>Adicionar playlist</h2><button class="btn" id="closeConnect" aria-label="Fechar">✕</button></div>
+   <div class="tabs">
+    <button class="tab active" data-tab="m3u">Link M3U</button>
+    <button class="tab" data-tab="xtream">Xtream Codes</button>
+    <button class="tab" data-tab="file">Arquivo</button>
+   </div>
+   <div id="tab-m3u" class="formstack"><input class="field" id="m3uUrl" type="url" placeholder="Cole o endereço da sua playlist M3U"><button class="btn primary" id="loadM3u">Conectar lista M3U</button></div>
+   <div id="tab-xtream" class="formstack hidden">
+    <input class="field" id="xtHost" type="url" placeholder="Servidor (ex.: http://servidor:8080)">
+    <div class="formrow"><input class="field" id="xtUser" autocomplete="username" placeholder="Usuário"><input class="field" id="xtPass" type="password" autocomplete="current-password" placeholder="Senha"></div>
+    <button class="btn primary" id="loadXtream">Entrar com Xtream</button>
+   </div>
+   <div id="tab-file" class="formstack hidden"><input class="field" id="m3uFile" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl"><span class="muted">Selecione um arquivo de playlist salvo no aparelho.</span></div>
+   <div class="status" id="status">Escolha uma forma de conexão para carregar sua lista.</div>
+   <p class="muted" style="margin-top:10px">A conexão por link depende de o servidor da playlist permitir acesso pelo navegador (CORS). O StreamPlay não fornece canais ou listas.</p>
+  </section>
 
-    <div class="video-box">
-      <video id="video" controls playsinline></video>
-    </div>
-
-    <div class="connect-box" id="connect-box">
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('m3u', this)">Link M3U</button>
-        <button class="tab-btn" onclick="switchTab('xtream', this)">Xtream Codes</button>
-        <button class="tab-btn" onclick="switchTab('file', this)">Arquivo</button>
-      </div>
-
-      <div class="panel active" id="panel-m3u">
-        <input type="text" id="m3u-url" placeholder="Cole o link .m3u ou .m3u8">
-        <button class="action-btn" onclick="loadFromUrl()">Conectar Lista</button>
-      </div>
-
-      <div class="panel" id="panel-xtream">
-        <input type="text" id="xt-host" placeholder="Servidor (ex: http://servidor.com:8080)">
-        <input type="text" id="xt-user" placeholder="Usuário">
-        <input type="password" id="xt-pass" placeholder="Senha">
-        <button class="action-btn" onclick="loadFromXtream()">Entrar com Xtream</button>
-      </div>
-
-      <div class="panel" id="panel-file">
-        <input type="file" id="m3u-file" accept=".m3u,.m3u8,.txt" onchange="loadFromFile(event)">
-      </div>
-    </div>
-
-    <div class="status" id="status">Conecte sua lista M3U ou Xtream para começar.</div>
-
-    <div class="zuxo-nav" id="zuxo-nav">
-      <button class="cat-btn active" onclick="setCategory('all', this)">Todos</button>
-      <button class="cat-btn" onclick="setCategory('live', this)">📺 Ao Vivo</button>
-      <button class="cat-btn" onclick="setCategory('movie', this)">🎬 Filmes</button>
-      <button class="cat-btn" onclick="setCategory('series', this)">🍿 Séries</button>
-      <button class="cat-btn" onclick="setCategory('fav', this)">⭐ Favoritos</button>
-    </div>
-
-    <input type="text" id="search" placeholder="🔍 Pesquisar canal, filme ou série..." onkeyup="applyFilters()">
-    <div class="channel-list" id="channel-list"></div>
-
-    <!-- ANÚNCIO 1: BANNER 320x50 -->
-    <div class="ad-box-bottom" id="ad-bottom"></div>
-  </div>
-    <script>
-    atOptions = {
-      'key' : 'fa08f58745eb07d27edbcd78ce349263',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-    (function() {
-      var s = document.createElement('script');
-      s.setAttribute('data-cfasync', 'false');
-      s.src = ['https:/', 'bancadeltempoidea.org', '22', 'fa08f58745eb07d27edbcd78ce349263'].join('/');
-      document.getElementById('ad-bottom').appendChild(s);
-    })();
-  </script>
-
-  <script>
-    let allChannels = new Array();
-    let savedFavsRaw = localStorage.getItem('sp_favs');
-    let favorites = savedFavsRaw ? JSON.parse(savedFavsRaw) : new Array();
-    let currentCategory = 'all';
-    let currentPlayingUrl = '';
-    let hls = null;
-
-    window.onload = () => {
-      const savedUrl = localStorage.getItem('sp_m3u_url');
-      if (savedUrl) document.getElementById('m3u-url').value = savedUrl;
-      const savedXt = JSON.parse(localStorage.getItem('sp_xtream') || 'null');
-      if (savedXt) {
-        document.getElementById('xt-host').value = savedXt.host;
-        document.getElementById('xt-user').value = savedXt.user;
-        document.getElementById('xt-pass').value = savedXt.pass;
-      }
-    };
-
-    function toggleConnectBox() {
-      const box = document.getElementById('connect-box');
-      box.style.display = box.style.display === 'none' ? 'block' : 'none';
-    }
-
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('panel-' + tab).classList.add('active');
-    }
-
-    function loadFromUrl() {
-      const url = document.getElementById('m3u-url').value.trim();
-      if (!url) return alert('Cole um link M3U!');
-      localStorage.setItem('sp_m3u_url', url);
-      fetchPlaylist(url);
-    }
-
-    function loadFromXtream() {
-      let host = document.getElementById('xt-host').value.trim();
-      const user = document.getElementById('xt-user').value.trim();
-      const pass = document.getElementById('xt-pass').value.trim();
-      if (!host || !user || !pass) return alert('Preencha Servidor, Usuário e Senha!');
-      if (host.endsWith('/')) host = host.slice(0, -1);
-      localStorage.setItem('sp_xtream', JSON.stringify({ host, user, pass }));
-      const fullUrl = `${host}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
-      fetchPlaylist(fullUrl);
-    }
-
-    function loadFromFile(event) {
-      const file = event.target.files.item(0);
-      if (!file) return;
-      document.getElementById('status').innerText = 'Lendo arquivo...';
-      const reader = new FileReader();
-      reader.onload = (e) => parseM3U(e.target.result);
-      reader.readAsText(file);
-    }
-
-    async function fetchPlaylist(url) {
-      const status = document.getElementById('status');
-      if (url.includes('.m3u8')) { playStream(url); status.innerText = 'Reproduzindo transmissão direta.'; return; }
-      status.innerText = 'Carregando catálogo... aguarde.';
-      const p1 = ['https:/', 'api.allorigins.win', 'raw?url='].join('/') + encodeURIComponent(url);
-      const p2 = ['https:/', 'corsproxy.io', '?'].join('/') + encodeURIComponent(url);
-      const urlsToTry = new Array(url, p1, p2);
-      for (let targetUrl of urlsToTry) {
-        try {
-          const res = await fetch(targetUrl);
-          if (!res.ok) continue;
-          const text = await res.text();
-          if (text.includes('#EXTM3U') || text.includes('#EXTINF')) { parseM3U(text); return; }
-        } catch (e) {}
-      }
-      status.innerText = 'Erro ao carregar a lista. Verifique o link ou tente por Arquivo.';
-    }
-
-    function detectType(name, group, url) {
-      const info = (name + ' ' + group).toLowerCase();
-      if (url.includes('/series/') || info.includes('série') || info.includes('serie') || /s\d+\s*e\d+/i.test(name)) return 'series';
-      if (url.includes('/movie/') || info.includes('filme') || info.includes('vod') || info.includes('cinema')) return 'movie';
-      return 'live';
-    }
-
-    function parseM3U(text) {
-      const lines = text.split(/\r?\n/);
-      allChannels = new Array();
-      let currentName = '', currentGroup = 'Geral';
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines.at(i).trim();
-        if (line.startsWith('#EXTINF')) {
-          const groupMatch = line.match(/group-title="([^"]*)"/i);
-          currentGroup = groupMatch && groupMatch.at(1) ? groupMatch.at(1) : 'Geral';
-          const commaIndex = line.lastIndexOf(',');
-          currentName = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Canal sem nome';
-        } else if (line && !line.startsWith('#')) {
-          allChannels.push({ name: currentName || 'Item ' + (allChannels.length + 1), group: currentGroup, type: detectType(currentName, currentGroup, line), url: line });
-          currentName = ''; currentGroup = 'Geral';
-        }
-      }
-      const status = document.getElementById('status');
-      if (allChannels.length === 0) { status.innerText = 'Nenhum item encontrado na lista.'; return; }
-      status.innerText = `${allChannels.length} itens organizados no catálogo.`;
-      document.getElementById('zuxo-nav').style.display = 'flex';
-      document.getElementById('search').style.display = 'block';
-      document.getElementById('connect-box').style.display = 'none';
-      document.getElementById('toggle-login').style.display = 'inline-block';
-      applyFilters();
-    }
-
-    function setCategory(cat, btn) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      applyFilters();
-    }
-
-    function toggleFav(event, url) {
-      event.stopPropagation();
-      favorites = favorites.includes(url) ? favorites.filter(item => item !== url) : [...favorites, url];
-      localStorage.setItem('sp_favs', JSON.stringify(favorites));
-      applyFilters();
-    }
-
-    function applyFilters() {
-      const term = document.getElementById('search').value.toLowerCase();
-      const filtered = allChannels.filter(ch => {
-        if (!ch.name.toLowerCase().includes(term) && !ch.group.toLowerCase().includes(term)) return false;
-        if (currentCategory === 'fav') return favorites.includes(ch.url);
-        return currentCategory === 'all' || ch.type === currentCategory;
-      });
-      renderChannels(filtered);
-    }
-
-    function renderChannels(list) {
-      const container = document.getElementById('channel-list');
-      container.innerHTML = '';
-      if (list.length === 0) { container.innerHTML = '<div style="color:#8b9bb4; text-align:center; padding:20px; grid-column:1/-1;">Nenhum item nesta aba.</div>'; return; }
-      list.slice(0, 300).forEach(ch => {
-        const isFav = favorites.includes(ch.url);
-        const div = document.createElement('div');
-        div.className = 'channel-item';
-        div.innerHTML = `<div class="ch-info"><span class="ch-name">${ch.name}</span><span class="ch-group">${ch.group}</span></div><div class="ch-actions"><button class="fav-btn ${isFav ? 'saved' : ''}" onclick="toggleFav(event, '${ch.url.replace(/'/g, "\\'")}')">★</button><span class="play-icon">▶</span></div>`;
-        div.onclick = () => {
-          document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('playing'));
-          div.classList.add('playing');
-          document.getElementById('status').innerText = 'Assistindo: ' + ch.name;
-          playStream(ch.url);
-        };
-        container.appendChild(div);
-      });
-    }
-
-    function playStream(url) {
-      currentPlayingUrl = url;
-      const video = document.getElementById('video');
-      if (hls) { hls.destroy(); hls = null; }
-      if (window.cast && cast.framework) {
-        const session = cast.framework.CastContext.getInstance().getCurrentSession();
-        if (session) { sendMediaToCast(session, url); return; }
-      }
-      if (typeof Hls !== 'undefined' && Hls.isSupported() && (url.includes('.m3u8') || !url.includes('.mp4'))) {
-        hls = new Hls(); hls.loadSource(url); hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play
+  <section class="catalog">
+   <div class="cataloghead"><div><h2 id="catalogTitle">Sua biblioteca</h2><div class="muted" id="count">Nenhuma lista carregada</div></div><input class="field search" id="search" type="search" placeholder="⌕ Pesquisar canais, filmes e séries"></div>
+   <div class="grid" id="list"><div class="empty" style="grid-column:1/-1">Adicione uma playlist M3U, Xtream ou um arquivo para ver seus conteúdos.</div></div>
+  </section>
+ </main>
+</div>
+<div class="footer">StreamPlay • Use apenas playlists e conteúdos que você tem autorização para acessar.</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let channels=[], favorites=new Set(JSON.parse(localStorage.getItem('sp_favs')||'[]')), category='all', hls=null, castContext=null, activeItem=null;
+const video=$('video');
+function status(message,type=''){const el=$('status');el.textContent=message;el.className='status '+type;}
+function showConnect(show=true){$('connectPanel').classList.toggle('hidden',!show);}
+$('showConnect').onclick=()=>showConnect(true);$('closeConnect').onclick=()=>showConnect(false);
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));['m3u','xtream','file'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==btn.dataset.tab));});
+function cleanHost(s){return s.trim().replace(/\/+$/,'');}
+function classify(name,group,url){const x=(name+' '+group+' '+url).toLowerCase();if(/\/series\/|série|serie|temporada|s\d+\s*e\d+/.test(x))return 'series';if(/\/movie\/|filme|vod|cinema/.test(x))return 'movie';return 'live';}
+function parseM3U(raw){
+ const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/);const out=[];let meta=null;
+ for(const rawLine of lines){const line=rawLine.trim();if(!line)continue;
+  if(line.startsWith('#EXTINF')){const comma=line.lastIndexOf(',');const name=comma>=0?line.slice(comma+1).trim():'Canal sem nome';const group=(line.match(/group-title="([^"]*)"/i)||[])[1]||'Geral';const logo=(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'';meta={name,group,logo};}
+  else if(!line.startsWith('#')&&meta){out.push({...meta,url:line,type:classify(meta.name,meta.group,line)});meta=null;}
+ }
+ return out;
+}
+function loaded(items,label){
+ channels=items.filter(x=>x.url);if(!channels.length){status('Nenhum item foi encontrado. Verifique se o arquivo ou endereço é uma playlist M3U válida.','error');return;}
+ status(`${channels.length} itens carregados de ${label}.`,'good');$('count').textContent=`${channels.length} itens na biblioteca`;showConnect(false);render();
+}
+async function fetchText(url){
+ const response=await fetch(url,{method:'GET'});if(!response.ok)throw new Error(`Servidor respondeu HTTP ${response.status}`);return await response.text();
+}
+async function loadUrl(url){
+ if(!url){status('Cole o endereço da playlist.','error');return;}
+ try{status('Conectando e lendo a playlist...');const text=await fetchText(url);if(!text.includes('#EXTM3U')&&!text.includes('#EXTINF'))throw new Error('O endereço não retornou uma playlist M3U.');loaded(parseM3U(text),'link M3U');}
+ catch(e){status(`Não foi possível carregar: ${e.message}. Se o link abre em outro app, o servidor pode bloquear acesso de navegadores (CORS). Tente importar o arquivo M3U ou peça ao provedor liberação de CORS.`, 'error');}
+}
+$('loadM3u').onclick=()=>loadUrl($('m3uUrl').value.trim());
+$('loadXtream').onclick=()=>{
+ const host=cleanHost($('xtHost').value),user=$('xtUser').value.trim(),pass=$('xtPass').value;
+ if(!host||!user||!pass){status('Preencha servidor, usuário e senha.','error');return;}
+ const url=`${host}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
+ loadUrl(url);
+};
+$('m3uFile').onchange=async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{status('Lendo arquivo...');const text=await file.text();loaded(parseM3U(text),file.name);}catch(err){status('Não foi possível ler esse arquivo.','error');}};
+function render(){
+ const term=$('search').value.trim().toLowerCase();
+ const filtered=channels.filter(ch=>(category==='all'||(category==='fav'?favorites.has(ch.url):ch.type===category))&&(`${ch.name} ${ch.group}`.toLowerCase().includes(term)));
+ $('catalogTitle').textContent=({all:'Sua biblioteca',live:'TV ao vivo',movie:'Filmes',series:'Séries',fav:'Favoritos'})[category];
+ $('count').textContent=`${filtered.length} de ${channels.length} itens`;
+ const list=$('list');list.replaceChildren();
+ if(!filtered.length){const empty=document.createElement('div');empty.className='empty';empty.style.gridColumn='1/-1';empty.textContent=channels.length?'Nenhum conteúdo encontrado nesta categoria.':'Adicione uma playlist para começar.';list.append(empty);return;}
+ const frag=document.createDocumentFragment();
+ filtered.slice(0,600).forEach(ch=>{
+  const card=document.createElement('div');card.className='item'+(activeItem?.url===ch.url?' playing':'');card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label',`Reproduzir ${ch.name}`);
+  const logo=document.createElement('div');logo.className='itemlogo';if(ch.logo){const img=document.createElement('img');img.src=ch.logo;img.alt='';img.onerror=()=>{logo.textContent='▶';};logo.append(img);}else logo.textContent=ch.type==='movie'?'🎬':ch.type==='series'?'▤':'▶';
+  const info=document.createElement('div');info.className='itemtext';const name=document.createElement('strong');name.textContent=ch.name;const group=document.createElement('small');group.textContent=ch.group;info.append(name,group);
+  const star=document.createElement('button');star.className='star'+(favorites.has(ch.url)?' saved':'');star.textContent='★';star.title='Favoritar';star.setAttribute('aria-label','Favoritar '+ch.name);star.onclick=e=>{e.stopPropagation();favorites.has(ch.url)?favorites.delete(ch.url):favorites.add(ch.url);localStorage.setItem('sp_favs',JSON.stringify([...favorites]));render();};
+  card.append(logo,info,star);card.onclick=()=>play(ch);card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(ch);}};frag.append(card);
+ });list.append(frag);
+}
+document.querySelectorAll('.navbtn').forEach(btn=>btn.onclick=()=>{category=btn.dataset.cat;document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x===btn));render();});
+$('search').oninput=render;
+async function play(ch){
+ activeItem=ch;$('nowTitle').textContent=ch.name;$('nowMeta').textContent=ch.group||'StreamPlay';$('placeholder').classList.add('hidden');render();
+ if(hls){hls.destroy();hls=null;}video.pause();video.removeAttribute('src');video.load();
+ try{
+  if(window.cast?.framework){const session=cast.framework.CastContext.getInstance().getCurrentSession();if(session){await castMedia(session,ch);return;}}
+  if(ch.url.includes('.m3u8')&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true});hls.loadSource(ch.url);hls.attachMedia(video);hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)status('Falha ao reproduzir este conteúdo. Verifique o link ou o formato do stream.','error');});}
+  else{video.src=ch.url;await video.play();}
+ }catch(e){status('O navegador não conseguiu iniciar este formato. Tente outro canal ou abra o StreamPlay em um navegador compatível.','error');}
+}
+$('stopBtn').onclick=()=>{if(hls){hls.destroy();hls=null;}video.pause();video.removeAttribute('src');video.load();activeItem=null;$('nowTitle').textContent='Reprodução parada';$('nowMeta').textContent='';$('placeholder').classList.remove('hidden');render();};
+$('fullscreenBtn').onclick=()=>{const el=document.querySelector('.screen');if(el.requestFullscreen)el.requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();};
+function initCast(){
+ if(!window.cast?.framework){status('Chromecast não disponível neste navegador. Você ainda pode assistir diretamente na TV abrindo o StreamPlay nela.');return;}
+ try{castContext=cast.framework.CastContext.getInstance();castContext.setOptions({receiverApplicationId:chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});status('Chromecast pronto.');}catch(e){status('Não foi possível iniciar o Chromecast neste navegador.');}
+}
+window.__onGCastApiAvailable=available=>{if(available)initCast();};
+(function(){const s=document.createElement('script');s.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';s.async=true;s.onerror=()=>{};document.head.append(s);})();
+$('castBtn').onclick=async()=>{
+ if(!window.cast?.framework){status('Chromecast não disponível. Use o StreamPlay diretamente na Smart TV ou Android TV.');return;}
+ if(!castContext)initCast();
+ try{await castContext.requestSession();const session=castContext.getCurrentSession();if(session&&activeItem)await castMedia(session,activeItem);else if(session)status('TV conectada. Escolha um conteúdo para transmitir.','good');}catch(e){status('Conexão com Chromecast cancelada ou indisponível.');}
+};
+async function castMedia(session,ch){
+ try{const info=new chrome.cast.media.MediaInfo(ch.url,ch.url.includes('.m3u8')?'application/x-mpegURL':'video/mp2t');info.metadata=new chrome.cast.media.GenericMediaMetadata();info.metadata.title=ch.name;const request=new chrome.cast.media.LoadRequest(info);await session.loadMedia(request);status('Transmitindo para a TV.','good');}
+ catch(e){status('A TV recebeu a conexão, mas não aceitou esse formato de vídeo.','error');}
+}
+// Navegação por setas/controle remoto: move o foco entre itens e botões.
+document.addEventListener('keydown',e=>{
+ if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)){
+  const focusables=[...document.querySelectorAll('button:not(:disabled),input:not(:disabled),.item')].filter(el=>el.offsetParent!==null);
+  const idx=focusables.indexOf(document.activeElement);if(idx<0)return;
+  let next=idx;if(e.key==='ArrowRight'||e.key==='ArrowDown')next=Math.min(focusables.length-1,idx+1);else next=Math.max(0,idx-1);
+  if(next!==idx){e.preventDefault();focusables[next].focus();}
+ }
+});
+</script>
+</body>
+</html>
