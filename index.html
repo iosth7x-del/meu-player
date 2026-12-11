@@ -19,6 +19,17 @@
       document.head.appendChild(s);
     })();
   </script>
+
+  <!-- ANÚNCIO 2: ADSTERRA (SOCIAL BAR / POPUNDER) -->
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.setAttribute('data-cfasync', 'false');
+      s.src = ['https:/', 'bancadeltempoidea.org', '14', '33871ed0e31464fbb9adc6a94b4b1e42', 'invoke.js'].join('/');
+      document.head.appendChild(s);
+    })();
+  </script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #0f0f0f; color: #fff; padding: 14px; display: flex; flex-direction: column; min-height: 100vh; }
@@ -27,18 +38,14 @@
     .badge { background: #1e1e1e; color: #00e676; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; border: 1px solid #00e67644; }
     .video-container { width: 100%; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 12px; aspect-ratio: 16/9; border: 1px solid #222; }
     video { width: 100%; height: 100%; }
-    
-    /* ABAS DE LOGIN */
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .tab-btn { flex: 1; padding: 10px 6px; border-radius: 8px; border: 1px solid #2a2a2a; background: #1a1a1a; color: #aaa; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
     .tab-btn.active { background: #00e676; color: #000; border-color: #00e676; }
-    
     .panel { display: none; flex-direction: column; gap: 8px; margin-bottom: 10px; }
     .panel.active { display: flex; }
     input[type="text"], input[type="password"] { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 0.9rem; }
     input[type="file"] { background: #1a1a1a; padding: 10px; border-radius: 8px; border: 1px dashed #444; color: #ccc; font-size: 0.85rem; }
     .action-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #00e676; color: #000; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
-    
     .status { text-align: center; color: #aaa; font-size: 0.85rem; margin: 8px 0; }
     #search { width: 100%; margin-bottom: 10px; display: none; }
     .channel-list { flex: 1; overflow-y: auto; max-height: 280px; display: flex; flex-direction: column; gap: 7px; }
@@ -58,20 +65,17 @@
     <video id="video" controls playsinline></video>
   </div>
 
-  <!-- ABAS -->
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('m3u', this)">Link M3U</button>
     <button class="tab-btn" onclick="switchTab('xtream', this)">Usuário/Senha</button>
     <button class="tab-btn" onclick="switchTab('file', this)">Arquivo</button>
   </div>
 
-  <!-- ABA 1: LINK M3U -->
   <div class="panel active" id="panel-m3u">
     <input type="text" id="m3u-url" placeholder="Cole o link .m3u ou .m3u8">
     <button class="action-btn" onclick="loadFromUrl()">Carregar Lista</button>
   </div>
 
-  <!-- ABA 2: XTREAM CODES -->
   <div class="panel" id="panel-xtream">
     <input type="text" id="xt-host" placeholder="Servidor (ex: http://servidor.com:8080)">
     <input type="text" id="xt-user" placeholder="Usuário">
@@ -79,7 +83,6 @@
     <button class="action-btn" onclick="loadFromXtream()">Entrar com Xtream</button>
   </div>
 
-  <!-- ABA 3: ARQUIVO LOCAL -->
   <div class="panel" id="panel-file">
     <input type="file" id="m3u-file" accept=".m3u,.m3u8,.txt" onchange="loadFromFile(event)">
   </div>
@@ -106,6 +109,7 @@
         document.getElementById('ad-bottom').appendChild(s);
       })();
     </script>
+
   </div>
     <script>
     let allChannels = [];
@@ -113,9 +117,7 @@
 
     window.onload = () => {
       const savedUrl = localStorage.getItem('sp_m3u_url');
-      if (savedUrl) {
-        document.getElementById('m3u-url').value = savedUrl;
-      }
+      if (savedUrl) document.getElementById('m3u-url').value = savedUrl;
       const savedXt = JSON.parse(localStorage.getItem('sp_xtream') || 'null');
       if (savedXt) {
         document.getElementById('xt-host').value = savedXt.host;
@@ -180,51 +182,48 @@
             parseM3U(text);
             return;
           }
-        } catch (e) {
-          // Tenta o próximo proxy automaticamente
-        }
+        } catch (e) {}
       }
-
-      status.innerHTML = `Servidor bloqueado pelo navegador. <a href="${url}" target="_blank" style="color:#00e676;">Clique aqui para baixar a lista</a> e carregue na aba "Arquivo".`;
+      status.innerText = 'Erro ao carregar a lista. Verifique o link ou tente carregar por Arquivo.';
     }
 
-    function parseM3U(data) {
-      const lines = data.split('\n');
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
       allChannels = [];
       let currentName = '';
 
-      for (let line of lines) {
-        line = line.trim();
-        if (line.startsWith('#EXTINF:')) {
-          const parts = line.split(',');
-          currentName = parts[parts.length - 1] || 'Item sem nome';
-        } else if (line.startsWith('http')) {
-          allChannels.push({ name: currentName, url: line });
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith('#EXTINF')) {
+          const commaIndex = line.lastIndexOf(',');
+          currentName = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Canal sem nome';
+        } else if (line && !line.startsWith('#')) {
+          allChannels.push({ name: currentName || 'Canal ' + (allChannels.length + 1), url: line });
           currentName = '';
         }
       }
 
       const status = document.getElementById('status');
-      if (allChannels.length > 0) {
-        status.innerText = `${allChannels.length} itens carregados!`;
-        document.getElementById('search').style.display = 'block';
-        renderChannels(allChannels);
-      } else {
-        status.innerText = 'Nenhum canal válido encontrado.';
+      if (allChannels.length === 0) {
+        status.innerText = 'Nenhum canal encontrado na lista.';
+        return;
       }
+
+      status.innerText = `${allChannels.length} canais/itens carregados.`;
+      document.getElementById('search').style.display = 'block';
+      renderChannels(allChannels);
     }
 
     function renderChannels(list) {
       const container = document.getElementById('channel-list');
       container.innerHTML = '';
-      list.slice(0, 200).forEach(ch => {
+      list.slice(0, 300).forEach(ch => {
         const div = document.createElement('div');
         div.className = 'channel-item';
         div.innerHTML = `<span>${ch.name}</span><span style="color:#00e676;">▶</span>`;
         div.onclick = () => {
-          document.getElementById('status').innerText = `Assistindo: ${ch.name}`;
+          document.getElementById('status').innerText = 'Reproduzindo: ' + ch.name;
           playStream(ch.url);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         };
         container.appendChild(div);
       });
@@ -240,28 +239,25 @@
       const video = document.getElementById('video');
       if (hls) {
         hls.destroy();
+        hls = null;
       }
-      if (typeof Hls !== 'undefined' && Hls.isSupported() && url.includes('.m3u8')) {
+
+      if (typeof Hls !== 'undefined' && Hls.isSupported() && (url.includes('.m3u8') || !url.includes('.mp4'))) {
         hls = new Hls();
         hls.loadSource(url);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hls.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            video.src = url;
+            video.play().catch(() => {});
+          }
+        });
       } else {
         video.src = url;
-        video.play();
+        video.play().catch(() => {});
       }
     }
   </script>
-
-  <!-- ANÚNCIO 2: BARRA SOCIAL ADSTERRA -->
-  <script>
-    (function() {
-      var s = document.createElement('script');
-      s.setAttribute('data-cfasync', 'false');
-      s.src = ['https:/', 'bancadeltempoidea.org', '14', '33871ed0e31464fbb9adc6a94b4b1e42', 'invoke.js'].join('/');
-      document.body.appendChild(s);
-    })();
-  </script>
-
 </body>
 </html>
