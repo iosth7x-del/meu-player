@@ -75,7 +75,7 @@
   <input type="text" id="search" placeholder="Buscar canal, filme ou série..." onkeyup="filterChannels()">
   <div class="channel-list" id="channel-list"></div>
 
-  <!-- ANÚNCIO RODAPÉ 300x250 -->
+  <!-- ANÚNCIO 1: RODAPÉ 300x250 -->
   <div class="ad-box-bottom" id="ad-bottom">
     <script>
       atOptions = {
@@ -91,6 +91,7 @@
 
   <script>
     let allChannels = [];
+    let hls = null;
 
     window.onload = () => {
       const savedUrl = localStorage.getItem('sp_m3u_url');
@@ -188,33 +189,41 @@
       list.slice(0, 200).forEach(ch => {
         const div = document.createElement('div');
         div.className = 'channel-item';
-        div.innerHTML = `<span>▶ ${ch.name}</span>`;
-        div.onclick = () => playStream(ch.url);
+        div.innerHTML = `<span>${ch.name}</span><span style="color:#00e676;">▶</span>`;
+        div.onclick = () => {
+          document.getElementById('status').innerText = `Assistindo: ${ch.name}`;
+          playStream(ch.url);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
         container.appendChild(div);
       });
     }
 
     function filterChannels() {
       const term = document.getElementById('search').value.toLowerCase();
-      const filtered = allChannels.filter(c => c.name.toLowerCase().includes(term));
+      const filtered = allChannels.filter(ch => ch.name.toLowerCase().includes(term));
       renderChannels(filtered);
     }
 
-    function playStream(streamUrl) {
+    function playStream(url) {
       const video = document.getElementById('video');
-      if (Hls.isSupported()) {
-        const hls = new Hls();
-        hls.loadSource(streamUrl);
+      if (hls) {
+        hls.destroy();
+      }
+      if (typeof Hls !== 'undefined' && Hls.isSupported() && url.includes('.m3u8')) {
+        hls = new Hls();
+        hls.loadSource(url);
         hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
-      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = streamUrl;
-        video.addEventListener('loadedmetadata', () => video.play());
+      } else {
+        video.src = url;
+        video.play();
       }
     }
   </script>
 
-  <!-- SOCIAL BAR FLUTUANTE -->
-  <script data-cfasync="false" src="https://bancadeltempoidea.org"></script>
+  <!-- ANÚNCIO 2: ADSTERRA (SOCIAL BAR / POPUNDER) -->
+  <script data-cfasync="false" src="https://bancadeltempoidea.org/14/33871ed0e31464fbb9adc6a94b4b1e42"></script>
+
 </body>
 </html>
