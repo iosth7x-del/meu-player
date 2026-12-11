@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="StreamPlay">
-  <meta name="theme-color" content="#090b10">
+  <meta name="theme-color" content="#070a12">
 
   <script>
     (function() {
@@ -32,314 +32,292 @@
 
   <style>
     :root {
-      --bg-main: #090b10;
-      --bg-card: rgba(255, 255, 255, 0.03);
-      --bg-input: rgba(15, 19, 28, 0.85);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --accent: #00e676;
-      --accent-glow: rgba(0, 230, 118, 0.25);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg-dark: #070a12;
+      --bg-panel: #0f1523;
+      --bg-card: #141c2e;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #00d2ff;
+      --primary-grad: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+      --glow: rgba(0, 210, 255, 0.25);
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
     }
 
-    * { 
-      box-sizing: border-box; 
-      margin: 0; 
-      padding: 0; 
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    body { 
-      background: radial-gradient(circle at top center, #131926 0%, var(--bg-main) 75%);
-      color: var(--text-main); 
-      padding: 20px 16px; 
-      display: flex; 
-      flex-direction: column; 
-      align-items: center;
-      min-height: 100vh; 
-    }
-
-    .app-wrapper {
-      width: 100%;
-      max-width: 680px;
+    body {
+      background: radial-gradient(circle at 50% 0%, #121c33 0%, var(--bg-dark) 75%);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      flex: 1;
+      align-items: center;
+      padding: 16px;
     }
 
-    header { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      margin-bottom: 18px; 
-      padding: 4px 2px;
+    .zuxo-app {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .brand {
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-panel);
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 10px; }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary-grad);
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: center;
+      font-weight: 900;
+      color: #050a14;
+      font-size: 0.95rem;
+      box-shadow: 0 0 15px var(--glow);
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      background: var(--accent);
-      border-radius: 50%;
-      box-shadow: 0 0 12px var(--accent);
-    }
+    header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.5px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
 
-    header h1 { 
-      font-size: 1.35rem; 
+    .badge {
+      background: rgba(0, 210, 255, 0.12);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #ffffff 0%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      border: 1px solid rgba(0, 210, 255, 0.25);
     }
 
-    .badge { 
-      background: rgba(0, 230, 118, 0.1); 
-      color: var(--accent); 
-      padding: 5px 10px; 
-      border-radius: 20px; 
-      font-size: 0.7rem; 
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      border: 1px solid rgba(0, 230, 118, 0.25); 
-    }
-
-    .video-container { 
-      width: 100%; 
-      background: #000; 
-      border-radius: 16px; 
-      overflow: hidden; 
-      margin-bottom: 18px; 
-      aspect-ratio: 16/9; 
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.8);
-    }
-
-    video { 
-      width: 100%; 
-      height: 100%; 
-      display: block;
-    }
-
-    .control-card {
+    .toggle-login-btn {
+      display: none;
       background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .video-box {
+      width: 100%;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+    }
+
+    video { width: 100%; height: 100%; display: block; }
+
+    .connect-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
-      margin-bottom: 14px;
     }
 
-    .tabs { 
-      display: flex; 
-      gap: 6px; 
-      background: rgba(0, 0, 0, 0.35);
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-dark);
       padding: 5px;
       border-radius: 12px;
-      margin-bottom: 14px; 
-      border: 1px solid rgba(255, 255, 255, 0.04);
+      margin-bottom: 12px;
     }
 
-    .tab-btn { 
-      flex: 1; 
-      padding: 9px 8px; 
-      border-radius: 9px; 
-      border: none; 
-      background: transparent; 
-      color: var(--text-muted); 
-      font-size: 0.82rem; 
-      font-weight: 600; 
-      cursor: pointer; 
-      transition: all 0.25s ease;
-    }
-
-    .tab-btn:hover:not(.active) {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .tab-btn.active { 
-      background: var(--accent); 
-      color: #04130a; 
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .panel { 
-      display: none; 
-      flex-direction: column; 
-      gap: 10px; 
-    }
-
-    .panel.active { 
-      display: flex; 
-      animation: fadeIn 0.25s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    input[type="text"], input[type="password"] { 
-      width: 100%; 
-      padding: 13px 14px; 
-      border-radius: 10px; 
-      border: 1px solid var(--border-subtle); 
-      background: var(--bg-input); 
-      color: #fff; 
-      font-size: 0.9rem; 
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    input[type="text"]::placeholder, input[type="password"]::placeholder {
-      color: #64748b;
-    }
-
-    input[type="text"]:focus, input[type="password"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 230, 118, 0.12);
-    }
-
-    input[type="file"] { 
-      background: var(--bg-input); 
-      padding: 14px; 
-      border-radius: 10px; 
-      border: 1px dashed rgba(255, 255, 255, 0.2); 
-      color: var(--text-muted); 
-      font-size: 0.85rem; 
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.2s ease;
+      transition: 0.2s;
     }
 
-    input[type="file"]:hover {
-      border-color: var(--accent);
+    .tab-btn.active {
+      background: var(--primary-grad);
+      color: #040b16;
+      font-weight: 700;
+      box-shadow: 0 4px 12px var(--glow);
     }
 
-    .action-btn { 
-      width: 100%; 
-      padding: 13px; 
-      border-radius: 10px; 
-      border: none; 
-      background: linear-gradient(135deg, #00e676 0%, #00c853 100%); 
-      color: #03140a; 
-      font-weight: 700; 
-      font-size: 0.92rem; 
-      cursor: pointer; 
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-      margin-top: 2px;
+        .panel { display: none; flex-direction: column; gap: 10px; }
+    .panel.active { display: flex; }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-dark);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
     }
 
-    .action-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px -4px var(--accent-glow);
+    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--primary); }
+
+    input[type="file"] {
+      background: var(--bg-dark);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      color: var(--muted);
+      font-size: 0.85rem;
     }
 
-    .status { 
-      text-align: center; 
-      color: var(--text-muted); 
-      font-size: 0.82rem; 
-      margin: 6px 0 12px 0; 
-      padding: 8px 12px;
-      background: rgba(255, 255, 255, 0.02);
-      border-radius: 8px;
+    .action-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary-grad);
+      color: #040b16;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--glow);
     }
 
-    #search { 
-      width: 100%; 
-      margin-bottom: 12px; 
-      display: none; 
+    .status {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: var(--bg-panel);
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
 
-    .channel-list { 
-      flex: 1; 
-      overflow-y: auto; 
-      max-height: 320px; 
-      display: flex; 
-      flex-direction: column; 
-      gap: 8px; 
+    .zuxo-nav { display: none; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+
+    .cat-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 11px 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .cat-btn.active {
+      background: rgba(0, 210, 255, 0.14);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    #search { display: none; background: var(--bg-panel); }
+
+    .channel-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
       padding-right: 4px;
     }
 
     .channel-list::-webkit-scrollbar { width: 6px; }
-    .channel-list::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); border-radius: 10px; }
-    .channel-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
-    .channel-list::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    .channel-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
 
-    .channel-item { 
-      background: var(--bg-card); 
-      padding: 13px 15px; 
-      border-radius: 11px; 
-      cursor: pointer; 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      border: 1px solid var(--border-subtle); 
-      font-size: 0.9rem; 
-      font-weight: 500;
-      transition: all 0.2s ease;
+    .channel-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    .channel-item:hover { 
-      border-color: rgba(0, 230, 118, 0.5); 
-      background: rgba(0, 230, 118, 0.05);
-      transform: translateX(3px);
+    .channel-item:hover {
+      background: var(--bg-card);
+      border-color: rgba(0, 210, 255, 0.45);
+      transform: translateY(-2px);
     }
 
-    .channel-item.playing {
-      border-color: var(--accent);
-      background: rgba(0, 230, 118, 0.12);
-      color: var(--accent);
-    }
+    .channel-item.playing { background: rgba(0, 210, 255, 0.12); border-color: var(--primary); }
+    .ch-info { display: flex; flex-direction: column; overflow: hidden; }
+    .ch-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ch-group { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .ch-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .fav-btn { background: none; border: none; color: #475569; font-size: 1.15rem; cursor: pointer; padding: 2px; }
+    .fav-btn.saved { color: #fbbf24; }
+    .play-icon { color: var(--primary); font-size: 0.85rem; font-weight: bold; }
 
-    .play-tag {
-      font-size: 0.78rem;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .ad-box-bottom { 
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      margin-top: 20px; 
-      min-height: 55px; 
-      overflow: hidden; 
-      border-radius: 10px;
+    .ad-box-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+      min-height: 55px;
+      overflow: hidden;
     }
   </style>
 </head>
 <body>
 
-  <div class="app-wrapper">
+  <div class="zuxo-app">
     <header>
-      <div class="brand">
-        <span class="brand-dot"></span>
+      <div class="logo-area">
+        <div class="logo-icon">▶</div>
         <h1>StreamPlay</h1>
       </div>
-      <span class="badge">M3U • XTREAM</span>
+      <div class="header-actions">
+        <button class="toggle-login-btn" id="toggle-login" onclick="toggleConnectBox()">Trocar Lista</button>
+        <span class="badge">PRO TV</span>
+      </div>
     </header>
 
-    <div class="video-container">
+    <div class="video-box">
       <video id="video" controls playsinline></video>
     </div>
 
-    <div class="control-card">
+    <div class="connect-box" id="connect-box">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('m3u', this)">Link M3U</button>
-        <button class="tab-btn" onclick="switchTab('xtream', this)">Usuário/Senha</button>
+        <button class="tab-btn" onclick="switchTab('xtream', this)">Xtream Codes</button>
         <button class="tab-btn" onclick="switchTab('file', this)">Arquivo</button>
       </div>
 
       <div class="panel active" id="panel-m3u">
         <input type="text" id="m3u-url" placeholder="Cole o link .m3u ou .m3u8">
-        <button class="action-btn" onclick="loadFromUrl()">Carregar Lista</button>
+        <button class="action-btn" onclick="loadFromUrl()">Conectar Lista</button>
       </div>
 
       <div class="panel" id="panel-xtream">
@@ -354,15 +332,23 @@
       </div>
     </div>
 
-    <div class="status" id="status">Escolha uma opção acima para carregar sua lista.</div>
+    <div class="status" id="status">Conecte sua lista M3U ou Xtream para começar.</div>
 
-    <input type="text" id="search" placeholder="Buscar canal, filme ou série..." onkeyup="filterChannels()">
+    <div class="zuxo-nav" id="zuxo-nav">
+      <button class="cat-btn active" onclick="setCategory('all', this)">Todos</button>
+      <button class="cat-btn" onclick="setCategory('live', this)">📺 Ao Vivo</button>
+      <button class="cat-btn" onclick="setCategory('movie', this)">🎬 Filmes</button>
+      <button class="cat-btn" onclick="setCategory('series', this)">🍿 Séries</button>
+      <button class="cat-btn" onclick="setCategory('fav', this)">⭐ Favoritos</button>
+    </div>
+
+    <input type="text" id="search" placeholder="🔍 Buscar canal, filme ou série..." onkeyup="applyFilters()">
     <div class="channel-list" id="channel-list"></div>
-        <!-- ANÚNCIO 1: BANNER 320x50 -->
+
+    <!-- ANÚNCIO 1: BANNER 320x50 -->
     <div class="ad-box-bottom" id="ad-bottom"></div>
   </div>
-
-  <script>
+   <script>
     atOptions = {
       'key' : 'fa08f58745eb07d27edbcd78ce349263',
       'format' : 'iframe',
@@ -380,6 +366,9 @@
 
   <script>
     let allChannels = new Array();
+    let savedFavsRaw = localStorage.getItem('sp_favs');
+    let favorites = savedFavsRaw ? JSON.parse(savedFavsRaw) : new Array();
+    let currentCategory = 'all';
     let hls = null;
 
     window.onload = () => {
@@ -392,6 +381,11 @@
         document.getElementById('xt-pass').value = savedXt.pass;
       }
     };
+
+    function toggleConnectBox() {
+      const box = document.getElementById('connect-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
 
     function switchTab(tab, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -434,7 +428,7 @@
         status.innerText = 'Reproduzindo transmissão direta.';
         return;
       }
-      status.innerText = 'Carregando canais e filmes... aguarde.';
+      status.innerText = 'Carregando catálogo... aguarde.';
 
       const p1 = ['https:/', 'api.allorigins.win', 'raw?url='].join('/') + encodeURIComponent(url);
       const p2 = ['https:/', 'corsproxy.io', '?'].join('/') + encodeURIComponent(url);
@@ -451,61 +445,119 @@
           }
         } catch (e) {}
       }
-      status.innerText = 'Erro ao carregar a lista. Verifique o link ou tente carregar por Arquivo.';
+      status.innerText = 'Erro ao carregar a lista. Verifique o link ou tente por Arquivo.';
+    }
+
+    function detectType(name, group, url) {
+      const info = (name + ' ' + group).toLowerCase();
+      if (url.includes('/series/') || info.includes('série') || info.includes('serie') || /s\d+\s*e\d+/i.test(name)) {
+        return 'series';
+      }
+      if (url.includes('/movie/') || info.includes('filme') || info.includes('vod') || info.includes('cinema')) {
+        return 'movie';
+      }
+      return 'live';
     }
 
     function parseM3U(text) {
       const lines = text.split(/\r?\n/);
       allChannels = new Array();
       let currentName = '';
+      let currentGroup = 'Geral';
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines.at(i).trim();
         if (line.startsWith('#EXTINF')) {
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          currentGroup = groupMatch && groupMatch.at(1) ? groupMatch.at(1) : 'Geral';
           const commaIndex = line.lastIndexOf(',');
           currentName = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Canal sem nome';
         } else if (line && !line.startsWith('#')) {
-          allChannels.push({ name: currentName || 'Canal ' + (allChannels.length + 1), url: line });
+          const type = detectType(currentName, currentGroup, line);
+          allChannels.push({
+            name: currentName || 'Item ' + (allChannels.length + 1),
+            group: currentGroup,
+            type: type,
+            url: line
+          });
           currentName = '';
+          currentGroup = 'Geral';
         }
       }
 
       const status = document.getElementById('status');
       if (allChannels.length === 0) {
-        status.innerText = 'Nenhum canal encontrado na lista.';
+        status.innerText = 'Nenhum item encontrado na lista.';
         return;
       }
 
-      status.innerText = `${allChannels.length} canais/itens carregados.`;
+      status.innerText = `${allChannels.length} itens organizados no catálogo.`;
+      document.getElementById('zuxo-nav').style.display = 'flex';
       document.getElementById('search').style.display = 'block';
-      renderChannels(allChannels);
+      document.getElementById('connect-box').style.display = 'none';
+      document.getElementById('toggle-login').style.display = 'inline-block';
+      applyFilters();
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+
+    function toggleFav(event, url) {
+      event.stopPropagation();
+      if (favorites.includes(url)) {
+        favorites = favorites.filter(item => item !== url);
+      } else {
+        favorites.push(url);
+      }
+      localStorage.setItem('sp_favs', JSON.stringify(favorites));
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const term = document.getElementById('search').value.toLowerCase();
+      const filtered = allChannels.filter(ch => {
+        const matchSearch = ch.name.toLowerCase().includes(term) || ch.group.toLowerCase().includes(term);
+        if (!matchSearch) return false;
+        if (currentCategory === 'fav') return favorites.includes(ch.url);
+        if (currentCategory === 'all') return true;
+        return ch.type === currentCategory;
+      });
+      renderChannels(filtered);
     }
 
     function renderChannels(list) {
       const container = document.getElementById('channel-list');
       container.innerHTML = '';
+      if (list.length === 0) {
+        container.innerHTML = '<div style="color:#8b9bb4; text-align:center; padding:20px; grid-column:1/-1;">Nenhum item nesta aba.</div>';
+        return;
+      }
       list.slice(0, 300).forEach(ch => {
+        const isFav = favorites.includes(ch.url);
         const div = document.createElement('div');
         div.className = 'channel-item';
-        div.innerHTML = `<span>${ch.name}</span><span class="play-tag">▶</span>`;
+        div.innerHTML = `
+          <div class="ch-info">
+            <span class="ch-name">${ch.name}</span>
+            <span class="ch-group">${ch.group}</span>
+          </div>
+          <div class="ch-actions">
+            <button class="fav-btn ${isFav ? 'saved' : ''}" onclick="toggleFav(event, '${ch.url.replace(/'/g, "\\'")}')">★</button>
+            <span class="play-icon">▶</span>
+          </div>
+        `;
         div.onclick = () => {
-          document.querySelectorAll('.channel-item').forEach(el => {
-            el.classList.remove('playing');
-            el.querySelector('.play-tag').innerText = '▶';
-          });
+          document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('playing'));
           div.classList.add('playing');
-          div.querySelector('.play-tag').innerText = '▶ Tocando';
-          document.getElementById('status').innerText = 'Reproduzindo: ' + ch.name;
+          document.getElementById('status').innerText = 'Assistindo: ' + ch.name;
           playStream(ch.url);
         };
         container.appendChild(div);
       });
-    }
-
-    function filterChannels() {
-      const term = document.getElementById('search').value.toLowerCase();
-      const filtered = allChannels.filter(ch => ch.name.toLowerCase().includes(term));
-      renderChannels(filtered);
     }
 
     function playStream(url) {
@@ -534,5 +586,3 @@
   </script>
 </body>
 </html>
-
-    
