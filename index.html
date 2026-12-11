@@ -12,7 +12,13 @@
   <meta name="apple-mobile-web-app-title" content="StreamPlay">
   <meta name="theme-color" content="#0f0f0f">
   
-  <script src="https://jsdelivr.net"></script>
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = ['https:/', 'cdn.jsdelivr.net', 'npm', 'hls.js@latest'].join('/');
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #0f0f0f; color: #fff; padding: 14px; display: flex; flex-direction: column; min-height: 100vh; }
@@ -38,7 +44,7 @@
     .channel-list { flex: 1; overflow-y: auto; max-height: 280px; display: flex; flex-direction: column; gap: 7px; }
     .channel-item { background: #1a1a1a; padding: 11px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border: 1px solid #262626; font-size: 0.9rem; }
     .channel-item:hover { border-color: #00e676; }
-    .ad-box-bottom { display: flex; justify-content: center; align-items: center; margin-top: 15px; min-height: 255px; overflow: hidden; }
+    .ad-box-bottom { display: flex; justify-content: center; align-items: center; margin-top: 15px; min-height: 55px; overflow: hidden; }
   </style>
 </head>
 <body>
@@ -83,21 +89,25 @@
   <input type="text" id="search" placeholder="Buscar canal, filme ou série..." onkeyup="filterChannels()">
   <div class="channel-list" id="channel-list"></div>
 
-  <!-- ANÚNCIO 1: RODAPÉ 300x250 -->
+  <!-- ANÚNCIO 1: BANNER 320x50 -->
   <div class="ad-box-bottom" id="ad-bottom">
     <script>
       atOptions = {
-        'key' : '378de31af883b49e8a931c433ba82eb5',
+        'key' : 'fa08f58745eb07d27edbcd78ce349263',
         'format' : 'iframe',
-        'height' : 250,
-        'width' : 300,
+        'height' : 50,
+        'width' : 320,
         'params' : {}
       };
+      (function() {
+        var s = document.createElement('script');
+        s.setAttribute('data-cfasync', 'false');
+        s.src = ['https:/', 'bancadeltempoidea.org', '22', 'fa08f58745eb07d27edbcd78ce349263', 'invoke.js'].join('/');
+        document.getElementById('ad-bottom').appendChild(s);
+      })();
     </script>
-    <script data-cfasync="false" src="https://bancadeltempoidea.org"></script>
   </div>
-
-  <script>
+    <script>
     let allChannels = [];
     let hls = null;
 
@@ -157,11 +167,9 @@
       }
       status.innerText = 'Carregando canais e filmes... aguarde.';
 
-      const urlsToTry = [
-        url,
-        `https://allorigins.win{encodeURIComponent(url)}`,
-        `https://corsproxy.io{encodeURIComponent(url)}`
-      ];
+      const p1 = ['https:/', 'api.allorigins.win', 'raw?url='].join('/') + encodeURIComponent(url);
+      const p2 = ['https:/', 'corsproxy.io', '?'].join('/') + encodeURIComponent(url);
+      const urlsToTry = [url, p1, p2];
 
       for (let targetUrl of urlsToTry) {
         try {
@@ -245,8 +253,15 @@
     }
   </script>
 
-  <!-- ANÚNCIO 2: ADSTERRA -->
-  <script data-cfasync="false" src="https://bancadeltempoidea.org"></script>
+  <!-- ANÚNCIO 2: BARRA SOCIAL ADSTERRA -->
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.setAttribute('data-cfasync', 'false');
+      s.src = ['https:/', 'bancadeltempoidea.org', '14', '33871ed0e31464fbb9adc6a94b4b1e42', 'invoke.js'].join('/');
+      document.body.appendChild(s);
+    })();
+  </script>
 
 </body>
 </html>
