@@ -148,13 +148,28 @@
         return;
       }
       status.innerText = 'Carregando canais e filmes... aguarde.';
-      try {
-        const res = await fetch(url);
-        const text = await res.text();
-        parseM3U(text);
-      } catch (e) {
-        status.innerText = 'Bloqueio do servidor da lista (CORS). Tente baixar o arquivo .m3u e usar a aba "Arquivo".';
+
+      const urlsToTry = [
+        url,
+        `https://allorigins.win{encodeURIComponent(url)}`,
+        `https://corsproxy.io{encodeURIComponent(url)}`
+      ];
+
+      for (let targetUrl of urlsToTry) {
+        try {
+          const res = await fetch(targetUrl);
+          if (!res.ok) continue;
+          const text = await res.text();
+          if (text.includes('#EXTM3U') || text.includes('#EXTINF')) {
+            parseM3U(text);
+            return;
+          }
+        } catch (e) {
+          // Tenta o próximo proxy automaticamente
+        }
       }
+
+      status.innerHTML = `Servidor bloqueado pelo navegador. <a href="${url}" target="_blank" style="color:#00e676;">Clique aqui para baixar a lista</a> e carregue na aba "Arquivo".`;
     }
 
     function parseM3U(data) {
@@ -222,8 +237,8 @@
     }
   </script>
 
-  <!-- ANÚNCIO 2: ADSTERRA (SOCIAL BAR / POPUNDER) -->
-  <script data-cfasync="false" src="https://bancadeltempoidea.org/14/33871ed0e31464fbb9adc6a94b4b1e42"></script>
+  <!-- ANÚNCIO 2: ADSTERRA -->
+  <script data-cfasync="false" src="https://bancadeltempoidea.org"></script>
 
 </body>
 </html>
