@@ -13,7 +13,19 @@
   <meta name="theme-color" content="#070a12">
 
   <script>
+    window['__onGCastApiAvailable'] = function(isAvailable) {
+      if (isAvailable) {
+        cast.framework.CastContext.getInstance().setOptions({
+          receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+          autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+        });
+      }
+    };
     (function() {
+      var g = document.createElement('script');
+      g.src = atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vY3YvanMvc2VuZGVyL3YxL2Nhc3Rfc2VuZGVyLmpzP2xvYWRDYXN0RnJhbWV3b3JrPTE=');
+      document.head.appendChild(g);
+
       var s = document.createElement('script');
       s.src = ['https:/', 'cdn.jsdelivr.net', 'npm', 'hls.js@latest'].join('/');
       document.head.appendChild(s);
@@ -107,6 +119,23 @@
       border: 1px solid rgba(0, 210, 255, 0.25);
     }
 
+    .cast-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 210, 255, 0.1);
+      color: var(--primary);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cast-btn:hover { background: rgba(0, 210, 255, 0.2); }
+
     .toggle-login-btn {
       display: none;
       background: var(--bg-card);
@@ -166,7 +195,6 @@
       font-weight: 700;
       box-shadow: 0 4px 12px var(--glow);
     }
-
         .panel { display: none; flex-direction: column; gap: 10px; }
     .panel.active { display: flex; }
 
@@ -299,6 +327,12 @@
         <h1>StreamPlay</h1>
       </div>
       <div class="header-actions">
+        <button class="cast-btn" id="cast-btn" onclick="castVideo()" title="Transmitir para TV">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/>
+          </svg>
+          TV
+        </button>
         <button class="toggle-login-btn" id="toggle-login" onclick="toggleConnectBox()">Trocar Lista</button>
         <span class="badge">PRO TV</span>
       </div>
@@ -342,13 +376,13 @@
       <button class="cat-btn" onclick="setCategory('fav', this)">⭐ Favoritos</button>
     </div>
 
-    <input type="text" id="search" placeholder="🔍 Buscar canal, filme ou série..." onkeyup="applyFilters()">
+    <input type="text" id="search" placeholder="🔍 Pesquisar canal, filme ou série..." onkeyup="applyFilters()">
     <div class="channel-list" id="channel-list"></div>
 
     <!-- ANÚNCIO 1: BANNER 320x50 -->
     <div class="ad-box-bottom" id="ad-bottom"></div>
   </div>
-   <script>
+    <script>
     atOptions = {
       'key' : 'fa08f58745eb07d27edbcd78ce349263',
       'format' : 'iframe',
@@ -369,6 +403,7 @@
     let savedFavsRaw = localStorage.getItem('sp_favs');
     let favorites = savedFavsRaw ? JSON.parse(savedFavsRaw) : new Array();
     let currentCategory = 'all';
+    let currentPlayingUrl = '';
     let hls = null;
 
     window.onload = () => {
@@ -423,26 +458,17 @@
 
     async function fetchPlaylist(url) {
       const status = document.getElementById('status');
-      if (url.includes('.m3u8')) {
-        playStream(url);
-        status.innerText = 'Reproduzindo transmissão direta.';
-        return;
-      }
+      if (url.includes('.m3u8')) { playStream(url); status.innerText = 'Reproduzindo transmissão direta.'; return; }
       status.innerText = 'Carregando catálogo... aguarde.';
-
       const p1 = ['https:/', 'api.allorigins.win', 'raw?url='].join('/') + encodeURIComponent(url);
       const p2 = ['https:/', 'corsproxy.io', '?'].join('/') + encodeURIComponent(url);
       const urlsToTry = new Array(url, p1, p2);
-
       for (let targetUrl of urlsToTry) {
         try {
           const res = await fetch(targetUrl);
           if (!res.ok) continue;
           const text = await res.text();
-          if (text.includes('#EXTM3U') || text.includes('#EXTINF')) {
-            parseM3U(text);
-            return;
-          }
+          if (text.includes('#EXTM3U') || text.includes('#EXTINF')) { parseM3U(text); return; }
         } catch (e) {}
       }
       status.innerText = 'Erro ao carregar a lista. Verifique o link ou tente por Arquivo.';
@@ -450,21 +476,15 @@
 
     function detectType(name, group, url) {
       const info = (name + ' ' + group).toLowerCase();
-      if (url.includes('/series/') || info.includes('série') || info.includes('serie') || /s\d+\s*e\d+/i.test(name)) {
-        return 'series';
-      }
-      if (url.includes('/movie/') || info.includes('filme') || info.includes('vod') || info.includes('cinema')) {
-        return 'movie';
-      }
+      if (url.includes('/series/') || info.includes('série') || info.includes('serie') || /s\d+\s*e\d+/i.test(name)) return 'series';
+      if (url.includes('/movie/') || info.includes('filme') || info.includes('vod') || info.includes('cinema')) return 'movie';
       return 'live';
     }
 
     function parseM3U(text) {
       const lines = text.split(/\r?\n/);
       allChannels = new Array();
-      let currentName = '';
-      let currentGroup = 'Geral';
-
+      let currentName = '', currentGroup = 'Geral';
       for (let i = 0; i < lines.length; i++) {
         const line = lines.at(i).trim();
         if (line.startsWith('#EXTINF')) {
@@ -473,24 +493,12 @@
           const commaIndex = line.lastIndexOf(',');
           currentName = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Canal sem nome';
         } else if (line && !line.startsWith('#')) {
-          const type = detectType(currentName, currentGroup, line);
-          allChannels.push({
-            name: currentName || 'Item ' + (allChannels.length + 1),
-            group: currentGroup,
-            type: type,
-            url: line
-          });
-          currentName = '';
-          currentGroup = 'Geral';
+          allChannels.push({ name: currentName || 'Item ' + (allChannels.length + 1), group: currentGroup, type: detectType(currentName, currentGroup, line), url: line });
+          currentName = ''; currentGroup = 'Geral';
         }
       }
-
       const status = document.getElementById('status');
-      if (allChannels.length === 0) {
-        status.innerText = 'Nenhum item encontrado na lista.';
-        return;
-      }
-
+      if (allChannels.length === 0) { status.innerText = 'Nenhum item encontrado na lista.'; return; }
       status.innerText = `${allChannels.length} itens organizados no catálogo.`;
       document.getElementById('zuxo-nav').style.display = 'flex';
       document.getElementById('search').style.display = 'block';
@@ -508,11 +516,7 @@
 
     function toggleFav(event, url) {
       event.stopPropagation();
-      if (favorites.includes(url)) {
-        favorites = favorites.filter(item => item !== url);
-      } else {
-        favorites.push(url);
-      }
+      favorites = favorites.includes(url) ? favorites.filter(item => item !== url) : [...favorites, url];
       localStorage.setItem('sp_favs', JSON.stringify(favorites));
       applyFilters();
     }
@@ -520,11 +524,9 @@
     function applyFilters() {
       const term = document.getElementById('search').value.toLowerCase();
       const filtered = allChannels.filter(ch => {
-        const matchSearch = ch.name.toLowerCase().includes(term) || ch.group.toLowerCase().includes(term);
-        if (!matchSearch) return false;
+        if (!ch.name.toLowerCase().includes(term) && !ch.group.toLowerCase().includes(term)) return false;
         if (currentCategory === 'fav') return favorites.includes(ch.url);
-        if (currentCategory === 'all') return true;
-        return ch.type === currentCategory;
+        return currentCategory === 'all' || ch.type === currentCategory;
       });
       renderChannels(filtered);
     }
@@ -532,24 +534,12 @@
     function renderChannels(list) {
       const container = document.getElementById('channel-list');
       container.innerHTML = '';
-      if (list.length === 0) {
-        container.innerHTML = '<div style="color:#8b9bb4; text-align:center; padding:20px; grid-column:1/-1;">Nenhum item nesta aba.</div>';
-        return;
-      }
+      if (list.length === 0) { container.innerHTML = '<div style="color:#8b9bb4; text-align:center; padding:20px; grid-column:1/-1;">Nenhum item nesta aba.</div>'; return; }
       list.slice(0, 300).forEach(ch => {
         const isFav = favorites.includes(ch.url);
         const div = document.createElement('div');
         div.className = 'channel-item';
-        div.innerHTML = `
-          <div class="ch-info">
-            <span class="ch-name">${ch.name}</span>
-            <span class="ch-group">${ch.group}</span>
-          </div>
-          <div class="ch-actions">
-            <button class="fav-btn ${isFav ? 'saved' : ''}" onclick="toggleFav(event, '${ch.url.replace(/'/g, "\\'")}')">★</button>
-            <span class="play-icon">▶</span>
-          </div>
-        `;
+        div.innerHTML = `<div class="ch-info"><span class="ch-name">${ch.name}</span><span class="ch-group">${ch.group}</span></div><div class="ch-actions"><button class="fav-btn ${isFav ? 'saved' : ''}" onclick="toggleFav(event, '${ch.url.replace(/'/g, "\\'")}')">★</button><span class="play-icon">▶</span></div>`;
         div.onclick = () => {
           document.querySelectorAll('.channel-item').forEach(el => el.classList.remove('playing'));
           div.classList.add('playing');
@@ -561,27 +551,34 @@
     }
 
     function playStream(url) {
+      currentPlayingUrl = url;
       const video = document.getElementById('video');
-      if (hls) {
-        hls.destroy();
-        hls = null;
+      if (hls) { hls.destroy(); hls = null; }
+      if (window.cast && cast.framework) {
+        const session = cast.framework.CastContext.getInstance().getCurrentSession();
+        if (session) { sendMediaToCast(session, url); return; }
       }
-
       if (typeof Hls !== 'undefined' && Hls.isSupported() && (url.includes('.m3u8') || !url.includes('.mp4'))) {
-        hls = new Hls();
-        hls.loadSource(url);
-        hls.attachMedia(video);
+        hls = new Hls(); hls.loadSource(url); hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-        hls.on(Hls.Events.ERROR, (event, data) => {
-          if (data.fatal) {
-            video.src = url;
-            video.play().catch(() => {});
-          }
-        });
-      } else {
-        video.src = url;
-        video.play().catch(() => {});
-      }
+        hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) { video.src = url; video.play().catch(() => {}); } });
+      } else { video.src = url; video.play().catch(() => {}); }
+    }
+
+    function castVideo() {
+      if (!window.cast || !cast.framework) return alert('O Chromecast funciona apenas pelo Google Chrome.');
+      cast.framework.CastContext.getInstance().requestSession().then(() => {
+        const session = cast.framework.CastContext.getInstance().getCurrentSession();
+        if (session && currentPlayingUrl) sendMediaToCast(session, currentPlayingUrl);
+      }).catch(() => {});
+    }
+
+    function sendMediaToCast(session, url) {
+      const mediaInfo = new chrome.cast.media.MediaInfo(url, url.includes('.mp4') ? 'video/mp4' : 'application/x-mpegURL');
+      session.loadMedia(new chrome.cast.media.LoadRequest(mediaInfo)).then(() => {
+        document.getElementById('video').pause();
+        document.getElementById('status').innerText = '📺 Transmitindo na TV via Chromecast';
+      }).catch(() => alert('Formato não suportado diretamente pelo Chromecast.'));
     }
   </script>
 </body>
