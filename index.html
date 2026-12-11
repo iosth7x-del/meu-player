@@ -10,7 +10,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="StreamPlay">
   <meta name="theme-color" content="#070a12">
-
   <script>
     window['__onGCastApiAvailable'] = function(isAvailable) {
       if (isAvailable) {
@@ -24,34 +23,21 @@
       var g = document.createElement('script');
       g.src = atob('aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vY3YvanMvc2VuZGVyL3YxL2Nhc3Rfc2VuZGVyLmpzP2xvYWRDYXN0RnJhbWV3b3JrPTE=');
       document.head.appendChild(g);
-
       var s = document.createElement('script');
-      s.src = ['https:/', 'cdn.jsdelivr.net', 'npm', 'hls.js@latest'].join('/');
+      s.src = atob('aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L25wbS9obHMuanNAbGF0ZXN0');
       document.head.appendChild(s);
     })();
   </script>
-
   <script>
     (function() {
       var s = document.createElement('script');
       s.setAttribute('data-cfasync', 'false');
-      s.src = ['https:/', 'bancadeltempoidea.org', '14', '33871ed0e31464fbb9adc6a94b4b1e42'].join('/');
+      s.src = atob('aHR0cHM6Ly9iYW5jYWRlbHRlbXBvaWRlYS5vcmcvMTQvMzM4NzFlZDBlMzE0NjRmYmI5YWRjNmE5NGI0YjFlNDI=');
       document.head.appendChild(s);
     })();
   </script>
-
   <style>
-    :root {
-      --bg-dark: #070a12;
-      --bg-panel: #0f1523;
-      --bg-card: #141c2e;
-      --border: rgba(255, 255, 255, 0.08);
-      --primary: #00d2ff;
-      --primary-grad: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
-      --glow: rgba(0, 210, 255, 0.25);
-      --text: #f1f5f9;
-      --muted: #8b9bb4;
-    }
+    :root { --bg-dark: #070a12; --bg-panel: #0f1523; --bg-card: #141c2e; --border: rgba(255,255,255,0.08); --primary: #00d2ff; --primary-grad: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%); --glow: rgba(0,210,255,0.25); --text: #f1f5f9; --muted: #8b9bb4; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: radial-gradient(circle at 50% 0%, #121c33 0%, var(--bg-dark) 75%); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
     .zuxo-app { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 14px; }
@@ -60,10 +46,10 @@
     .logo-icon { width: 30px; height: 30px; border-radius: 8px; background: var(--primary-grad); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #050a14; font-size: 0.95rem; box-shadow: 0 0 15px var(--glow); }
     header h1 { font-size: 1.2rem; font-weight: 700; }
     .header-actions { display: flex; align-items: center; gap: 8px; }
-    .badge { background: rgba(0, 210, 255, 0.12); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; border: 1px solid rgba(0, 210, 255, 0.25); }
-    .cast-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 210, 255, 0.1); color: var(--primary); border: 1px solid rgba(0, 210, 255, 0.35); padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .badge { background: rgba(0,210,255,0.12); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; border: 1px solid rgba(0,210,255,0.25); }
+    .cast-btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,210,255,0.1); color: var(--primary); border: 1px solid rgba(0,210,255,0.35); padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
     .toggle-login-btn { display: none; background: var(--bg-card); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-    .video-box { width: 100%; background: #000; border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid var(--border); box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75); }
+    .video-box { width: 100%; background: #000; border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid var(--border); box-shadow: 0 20px 45px rgba(0,0,0,0.75); }
     video { width: 100%; height: 100%; display: block; }
     .connect-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
     .tabs { display: flex; gap: 6px; background: var(--bg-dark); padding: 5px; border-radius: 12px; margin-bottom: 12px; }
@@ -72,16 +58,16 @@
     .panel { display: none; flex-direction: column; gap: 10px; }
     .panel.active { display: flex; }
     input[type="text"], input[type="password"] { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-dark); color: #fff; font-size: 0.9rem; outline: none; }
-    input[type="file"] { background: var(--bg-dark); padding: 14px; border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.2); color: var(--muted); font-size: 0.85rem; }
+    input[type="file"] { background: var(--bg-dark); padding: 14px; border-radius: 10px; border: 1px dashed rgba(255,255,255,0.2); color: var(--muted); font-size: 0.85rem; }
     .action-btn { width: 100%; padding: 13px; border-radius: 10px; border: none; background: var(--primary-grad); color: #040b16; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
     .status { text-align: center; color: var(--muted); font-size: 0.82rem; background: var(--bg-panel); padding: 9px; border-radius: 10px; border: 1px solid var(--border); }
     .zuxo-nav { display: none; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .cat-btn { flex: 1; min-width: 85px; padding: 11px 10px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; color: var(--muted); font-size: 0.82rem; font-weight: 700; cursor: pointer; text-align: center; }
-    .cat-btn.active { background: rgba(0, 210, 255, 0.14); border-color: var(--primary); color: var(--primary); }
+    .cat-btn.active { background: rgba(0,210,255,0.14); border-color: var(--primary); color: var(--primary); }
     #search { display: none; background: var(--bg-panel); }
     .channel-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
     .channel-item { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
-    .channel-item.playing { background: rgba(0, 210, 255, 0.12); border-color: var(--primary); }
+    .channel-item.playing { background: rgba(0,210,255,0.12); border-color: var(--primary); }
     .ch-info { display: flex; flex-direction: column; overflow: hidden; }
     .ch-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ch-group { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
@@ -91,6 +77,7 @@
     .play-icon { color: var(--primary); font-size: 0.85rem; font-weight: bold; }
     .ad-box-bottom { display: flex; justify-content: center; align-items: center; margin-top: 10px; min-height: 55px; overflow: hidden; }
   </style>
+</head>
 <body>
   <div class="zuxo-app">
     <header>
@@ -104,37 +91,30 @@
         <span class="badge">PRO TV</span>
       </div>
     </header>
-
     <div class="video-box">
       <video id="video" controls playsinline></video>
     </div>
-
     <div class="connect-box" id="connect-box">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('xtream', this)">Xtream Codes</button>
         <button class="tab-btn" onclick="switchTab('m3u', this)">Link M3U</button>
         <button class="tab-btn" onclick="switchTab('file', this)">Arquivo</button>
       </div>
-
       <div class="panel active" id="panel-xtream">
         <input type="text" id="xt-host" placeholder="Servidor (ex: http://spacedns.online)">
         <input type="text" id="xt-user" placeholder="Usuário">
         <input type="password" id="xt-pass" placeholder="Senha">
         <button class="action-btn" onclick="loadFromXtream()">Entrar com Xtream</button>
       </div>
-
       <div class="panel" id="panel-m3u">
         <input type="text" id="m3u-url" placeholder="Cole o link .m3u ou .m3u8">
         <button class="action-btn" onclick="loadFromUrl()">Conectar Lista</button>
       </div>
-
       <div class="panel" id="panel-file">
         <input type="file" id="m3u-file" accept=".m3u,.m3u8,.txt" onchange="loadFromFile(event)">
       </div>
     </div>
-
     <div class="status" id="status">Conecte sua lista Xtream ou M3U para começar.</div>
-
     <div class="zuxo-nav" id="zuxo-nav">
       <button class="cat-btn active" onclick="setCategory('all', this)">Todos</button>
       <button class="cat-btn" onclick="setCategory('live', this)">📺 Ao Vivo</button>
@@ -142,24 +122,21 @@
       <button class="cat-btn" onclick="setCategory('series', this)">🍿 Séries</button>
       <button class="cat-btn" onclick="setCategory('fav', this)">⭐ Favoritos</button>
     </div>
-
     <input type="text" id="search" placeholder="🔍 Pesquisar canal, filme ou série..." onkeyup="applyFilters()">
     <div class="channel-list" id="channel-list"></div>
     <div class="ad-box-bottom" id="ad-bottom"></div>
   </div>
-</head>
   <script>
     atOptions = { 'key': 'fa08f58745eb07d27edbcd78ce349263', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
     (function() {
       var s = document.createElement('script');
       s.setAttribute('data-cfasync', 'false');
-      s.src = ['https:/', 'bancadeltempoidea.org', '22', 'fa08f58745eb07d27edbcd78ce349263'].join('/');
+      s.src = atob('aHR0cHM6Ly9iYW5jYWRlbHRlbXBvaWRlYS5vcmcvMjIvZmEwOGY1ODc0NWViMDdkMjdlZGJjZDc4Y2UzNDkyNjM=');
       document.getElementById('ad-bottom').appendChild(s);
     })();
   </script>
-
-  <script>
-    let allChannels = [];
+    <script>
+    let allChannels = new Array();
     let favorites = JSON.parse(localStorage.getItem('sp_favs') || '[]');
     let currentCategory = 'all';
     let currentPlayingUrl = '';
@@ -189,13 +166,16 @@
     }
 
     async function fetchWithProxy(targetUrl) {
-      const p1 = ['https:/', 'api.allorigins.win', 'raw?url='].join('/') + encodeURIComponent(targetUrl);
-      const p2 = ['https:/', 'https://codetabs.com', 'v1', 'proxy?quest='].join('/') + encodeURIComponent(targetUrl);
-      const p3 = ['https:/', 'corsproxy.io', '?url='].join('/') + encodeURIComponent(targetUrl);
-      const urls = [targetUrl, p1, p2, p3];
+      const enc = encodeURIComponent(targetUrl);
+      const urls = new Array(
+        targetUrl,
+        atob('aHR0cHM6Ly9hcGkuYWxsb3JpZ2lucy53aW4vcmF3P3VybD0=') + enc,
+        atob('aHR0cHM6Ly9hcGkuY29kZXRhYnMuY29tL3YxL3Byb3h5P3F1ZXN0PQ==') + enc,
+        atob('aHR0cHM6Ly9jb3JzcHJveHkuaW8vP3VybD0=') + enc
+      );
       for (let i = 0; i < urls.length; i++) {
         try {
-          const res = await fetch(urls[i]);
+          const res = await fetch(urls.at(i));
           if (res.ok) {
             const txt = await res.text();
             if (txt && txt.length > 10) return txt;
@@ -238,7 +218,7 @@
           ? `http://${authData.server_info.url}:${authData.server_info.port || 80}`
           : host;
 
-        allChannels = [];
+        allChannels = new Array();
         status.innerText = 'Carregando canais ao vivo...';
 
         const liveList = JSON.parse(await fetchWithProxy(base + '&action=get_live_streams'));
@@ -276,7 +256,7 @@
     }
 
     function loadFromFile(event) {
-      const file = event.target.files[0];
+      const file = event.target.files.item(0);
       if (!file) return;
       document.getElementById('status').innerText = 'Lendo arquivo...';
       const reader = new FileReader();
@@ -297,13 +277,13 @@
 
     function parseM3U(text) {
       const lines = text.split(/\r?\n/);
-      allChannels = [];
+      allChannels = new Array();
       let currentName = '', currentGroup = 'Geral';
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
+        const line = lines.at(i).trim();
         if (line.startsWith('#EXTINF:')) {
           const gm = line.match(/group-title="([^"]*)"/i);
-          currentGroup = gm ? gm[1] : 'Geral';
+          currentGroup = gm ? gm.at(1) : 'Geral';
           const ci = line.lastIndexOf(',');
           currentName = ci !== -1 ? line.substring(ci + 1).trim() : 'Canal';
         } else if (line && !line.startsWith('#')) {
@@ -382,6 +362,14 @@
         hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
         hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) { video.src = url; video.play().catch(() => {}); } });
       } else { video.src = url; video.play().catch(() => {}); }
+    }
+
+    function castVideo() {
+      if (!window.cast || !cast.framework) return alert('O Chromecast funciona apenas pelo Google Chrome.');
+      cast.framework.CastContext.getInstance().requestSession().then(() => {
+        const session = cast.framework.CastContext.getInstance().getCurrentSession();
+        if (session && currentPlayingUrl) sendMediaToCast(session, currentPlayingUrl);
+      }).catch(() => {});
     }
 
     
