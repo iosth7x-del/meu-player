@@ -8,9 +8,10 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #121212; color: #fff; padding: 15px; display: flex; flex-direction: column; min-height: 100vh; }
-    header { text-align: center; margin-bottom: 15px; }
+    header { text-align: center; margin-bottom: 12px; }
     header h1 { font-size: 1.4rem; color: #00e676; }
-    .ad-box { background: #1e1e1e; border: 1px dashed #444; color: #888; text-align: center; padding: 12px; margin-bottom: 15px; border-radius: 8px; font-size: 0.85rem; }
+    .ad-box { display: flex; justify-content: center; align-items: center; margin-bottom: 15px; min-height: 55px; overflow: hidden; }
+    .ad-box-bottom { display: flex; justify-content: center; align-items: center; margin-top: 15px; min-height: 255px; overflow: hidden; }
     .video-container { width: 100%; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 15px; aspect-ratio: 16/9; }
     video { width: 100%; height: 100%; }
     .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -29,15 +30,26 @@
     <h1>StreamPlay M3U</h1>
   </header>
 
-  <!-- COLE O CÓDIGO DO SEU ANÚNCIO DO TOPO AQUI DENTRO -->
+  <!-- ANÚNCIO TOPO 320x50 -->
   <div class="ad-box" id="ad-top">
-    Espaço reservado para Banner de Anúncio (Topo)
+    <script>
+      atOptions = {
+        'key' : 'fa08f58745eb07d27edbcd78ce349263',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bancadeltempoidea.org"></script>
   </div>
 
+  <!-- PLAYER -->
   <div class="video-container">
     <video id="video" controls playsinline></video>
   </div>
 
+  <!-- CAMPO PARA LINK M3U -->
   <div class="input-group">
     <input type="text" id="m3u-url" placeholder="Cole aqui o link da lista .m3u ou .m3u8">
     <button onclick="loadPlaylist()">Carregar</button>
@@ -45,13 +57,24 @@
 
   <div class="status" id="status">Cole uma lista M3U acima para começar.</div>
 
+  <!-- BUSCA -->
   <input type="text" id="search" placeholder="Buscar canal ou filme..." onkeyup="filterChannels()">
 
+  <!-- LISTA -->
   <div class="channel-list" id="channel-list"></div>
 
-  <!-- COLE O CÓDIGO DO SEU ANÚNCIO DO RODAPÉ AQUI DENTRO -->
-  <div class="ad-box" id="ad-bottom" style="margin-top: 15px;">
-    Espaço reservado para Banner de Anúncio (Rodapé)
+  <!-- ANÚNCIO RODAPÉ 300x250 -->
+  <div class="ad-box-bottom" id="ad-bottom">
+    <script>
+      atOptions = {
+        'key' : '378de31af883b49e8a931c433ba82eb5',
+        'format' : 'iframe',
+        'height' : 250,
+        'width' : 300,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bancadeltempoidea.org/22/378de31af883b49e8a931c433ba82eb5"></script>
   </div>
 
   <script>
